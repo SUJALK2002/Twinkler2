@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Routes, Route, Link, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowRight, ArrowUpRight, Bot, Check, ChevronDown, CircuitBoard, Code2, GraduationCap, Lightbulb, MoveRight, Puzzle, Sparkles, Users, Wrench, BookOpen, Cpu, School, Layers3, MessageCircle, Zap, Target, Radar } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Bot, Check, ChevronDown, CircuitBoard, Code2, GraduationCap, Lightbulb, MoveRight, Sparkles, Users, Wrench, BookOpen, Cpu, School, Layers3, MessageCircle, Zap, Target, Radar } from 'lucide-react'
 import Navbar from './components/Navbar.jsx'
 import Footer from './components/Footer.jsx'
 import ProjectCard from './components/ProjectCard.jsx'
@@ -12,6 +12,7 @@ import KitDetailPage from './components/KitDetailPage.jsx'
 import LoginPage from './components/LoginPage.jsx'
 import TrainingVideoPage from './components/TrainingVideoPage.jsx'
 import { projects } from './data/projects.js'
+import heroPhoto from './assets/robotics-makerspace-hero.png'
 
 const AdminApp = lazy(() => import('./admin/AdminApp.jsx'))
 
@@ -21,18 +22,6 @@ function Reveal({ children, className = '' }) {
 }
 function SectionHeading({ kicker, title, text, center = false }) {
   return <div className={`section-heading ${center ? 'text-center' : ''}`}><span className="eyebrow">{kicker}</span><h2>{title}</h2>{text && <p>{text}</p>}</div>
-}
-function HeroArt() {
-  return <div className="hero-art" aria-label="Illustration of a robot building a project">
-    <div className="art-orbit orbit-one"></div><div className="art-orbit orbit-two"></div>
-    <div className="art-sticker sticker-one"><CircuitBoard size={19} /><span>Think it.<br />Build it.</span></div>
-    <div className="art-sticker sticker-two"><span className="sticker-spark">✳</span><span>Curiosity<br />in motion</span></div>
-    <div className="art-sun"></div>
-    <div className="robot-stage"><div className="robot-shadow"></div><div className="robot-head"><span className="robot-antenna"></span><div className="robot-face"><span></span><span></span><i></i></div><div className="robot-ear left"></div><div className="robot-ear right"></div></div><div className="robot-neck"></div><div className="robot-body"><div className="robot-panel"><span></span><span></span><span></span></div><div className="robot-arm arm-left"><i></i></div><div className="robot-arm arm-right"><i></i></div><div className="robot-wheel wheel-left"></div><div className="robot-wheel wheel-right"></div></div><div className="robot-base"><span></span><span></span><span></span></div></div>
-    <div className="art-circuit circuit-a"><i></i><i></i><i></i></div><div className="art-circuit circuit-b"><i></i><i></i><i></i></div>
-    <div className="floating-chip chip-code"><Code2 size={23} /></div><div className="floating-chip chip-bulb"><Lightbulb size={24} /></div><div className="floating-chip chip-gear"><Puzzle size={22} /></div>
-    <div className="art-caption"><span className="caption-dot"></span> Small ideas. Big possibilities.</div>
-  </div>
 }
 function Home() {
   const [publishedContent, setPublishedContent] = useState(null)
@@ -97,14 +86,18 @@ function Home() {
     }
   }, [])
   return <>
-    <section className="hero section-cream"><div className="container hero-grid"><div className="hero-copy">
+    <section className="hero hero-home" style={{ '--hero-photo': `url(${heroPhoto})` }}>
+      <div className="container hero-grid hero-home-grid">
+        <div className="hero-copy">
       <div className="hero-pill"><span className="pulse-dot"></span> ROBOTICS EDUCATION, REIMAGINED</div>
       <h1>{heroTitleFirst} {heroTitleSecond && <span>{heroTitleSecond}</span>}</h1>
       <p className="hero-subtitle">{publishedContent?.heroSubtitle || 'Give students the confidence to turn curiosity into creation—with hands-on robotics, a ready-to-run curriculum and teachers who feel ready to lead.'}</p>
       {publishedContent?.heroDescription && <p className="hero-subtitle hero-description">{publishedContent.heroDescription}</p>}
       <div className="hero-actions"><Link to={ctaLink} className="button button-primary">{publishedContent?.ctaText || 'Book a free demo'} <ArrowUpRight size={18} /></Link><Link to="/kits#demo-kits" className="button button-secondary">Explore kits <ArrowRight size={17} /></Link></div>
       <div className="hero-proof"><div className="proof-avatars"><span><Bot size={16} /></span><span><Lightbulb size={16} /></span><span><Code2 size={16} /></span></div><p><strong>Build · Learn · Create</strong><br />A complete school robotics program</p></div>
-    </div><HeroArt /></div><div className="hero-bottom container"><span>MADE FOR CURIOUS MINDS</span><div><i></i> Hands-on learning <i></i> Real-world projects <i></i> Future-ready skills</div></div></section>
+        </div>
+      </div>
+    </section>
     <section className="value-strip"><div className="container value-strip-inner"><p>Everything your school needs to bring robotics to life.</p><div><span><Check size={16} /> Robotics kits</span><span><Check size={16} /> Student training</span><span><Check size={16} /> Teacher enablement</span><span><Check size={16} /> LMS access</span></div></div></section>
     <section className="section section-white" id="program"><div className="container"><Reveal><SectionHeading kicker="ONE COMPLETE PROGRAM" title={<>A robotics program that works <span className="text-orange">beyond the lab.</span></>} text="Not just a box of components. A structured learning experience that helps schools bring practical technology education into the school year." /></Reveal><div className="offering-grid">
       {[{n:'01',icon:Wrench,title:'Robotics kits',desc:'Hands-on hardware for students to explore electronics, sensors, movement and making.',color:'orange'},{n:'02',icon:BookOpen,title:'Ready curriculum',desc:'A structured 8–9 month learning journey with practical projects at every step.',color:'blue'},{n:'03',icon:GraduationCap,title:'Teacher training',desc:'Help teachers build the confidence to guide robotics activities in their classrooms.',color:'green'},{n:'04',icon:Layers3,title:'LMS access',desc:'Keep learning connected with a learning platform included in the package.',color:'purple'}].map((item,i)=><Reveal key={item.n}><article className="offering-card shadow-sm shadow-brand-navy/5 transition-all duration-300 hover:shadow-lg hover:shadow-brand-navy/10"><div className={`offering-icon icon-${item.color}`}><item.icon size={24}/></div><span className="offering-number">{item.n}</span><h3>{item.title}</h3><p>{item.desc}</p><span className="card-line"></span></article></Reveal>)}
@@ -150,7 +143,7 @@ export default function App() {
   }
 
   return <>
-    <Navbar />
+    <Navbar heroOverlay={location.pathname === '/'} />
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/projects" element={<ProjectsPage />} />

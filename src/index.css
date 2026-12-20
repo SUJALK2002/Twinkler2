@@ -4769,3 +4769,139 @@ summary:focus-visible {
         .detail-main-image { min-height: 240px }
         .detail-product-visual { height: 215px }
 }
+
+.site-header-hero {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100px;
+    border-bottom-color: rgba(32, 56, 88, .1);
+    background: rgba(255, 253, 248, .72);
+    backdrop-filter: blur(14px)
+}
+
+.site-header-hero .brand-logo {
+    width: 64px;
+    height: 64px
+}
+
+.hero-home {
+    position: relative;
+    isolation: isolate;
+    min-height: 760px;
+    min-height: min(820px, 100vh);
+    min-height: min(820px, 100svh);
+    padding: 100px 0 0;
+    overflow: hidden;
+    background-color: #f8f6ef;
+    background-image:
+        linear-gradient(90deg, rgba(255, 252, 245, .98) 0%, rgba(255, 252, 245, .93) 30%, rgba(255, 252, 245, .72) 45%, rgba(255, 252, 245, .28) 62%, rgba(255, 252, 245, 0) 82%),
+        linear-gradient(0deg, rgba(20, 32, 47, .2), transparent 30%),
+        var(--hero-photo);
+    background-position: center, center, center 55%;
+    background-size: cover;
+    background-repeat: no-repeat
+}
+
+.hero-home .hero-grid {
+    grid-template-columns: minmax(0, 650px) 1fr;
+    min-height: 650px;
+    align-items: center;
+    gap: 0
+}
+
+.hero-home .hero-copy {
+    max-width: 650px;
+    padding: 42px 0 62px
+}
+
+.hero-home .hero-pill {
+    border-color: rgba(32, 56, 88, .17);
+    background: rgba(255, 255, 255, .6);
+    color: #536448
+}
+
+.hero-home h1 {
+    max-width: 640px;
+    margin: 24px 0 20px;
+    color: #1e2a4a;
+    font-size: clamp(3rem, 5.1vw, 4.35rem);
+    letter-spacing: -3.4px;
+    line-height: 1.04
+}
+
+.hero-home h1 span {
+    color: #d9772d
+}
+
+.hero-home .hero-subtitle {
+    max-width: 570px;
+    color: #465266;
+    font-size: 1.0625rem;
+    line-height: 1.75
+}
+
+.hero-home .hero-actions {
+    margin-top: 27px
+}
+
+.hero-home .hero-actions .button {
+    border-radius: 12px
+}
+
+.hero-home .hero-proof {
+    margin-top: 33px
+}
+
+.hero-home .proof-avatars span {
+    border-color: rgba(255, 252, 245, .92)
+}
+
+.hero-home .hero-proof p {
+    color: #596577
+}
+
+.hero-home .hero-proof strong {
+    color: #1e2a4a
+}
+
+@media (max-width: 760px) {
+    .site-header-hero {
+        height: 86px
+    }
+
+    .hero-home {
+        min-height: 760px;
+        min-height: min(900px, 100vh);
+        min-height: min(900px, 100svh);
+        padding-top: 86px;
+        background-image:
+            linear-gradient(90deg, rgba(255, 252, 245, .97) 0%, rgba(255, 252, 245, .9) 54%, rgba(255, 252, 245, .62) 100%),
+            linear-gradient(0deg, rgba(20, 32, 47, .16), transparent 28%),
+            var(--hero-photo);
+        background-position: center, center, 66% center
+    }
+
+    .hero-home .hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 674px
+    }
+
+    .hero-home .hero-copy {
+        max-width: 560px;
+        padding: 35px 0 45px
+    }
+
+    .hero-home h1 {
+        margin: 21px 0 17px;
+        font-size: clamp(2.8rem, 10.5vw, 4.3rem);
+        letter-spacing: -2.6px
+    }
+
+    .hero-home .hero-subtitle {
+        font-size: .9375rem
+    }
+
+    .hero-home .hero-proof {
+        margin-top: 27px
+    }
+}

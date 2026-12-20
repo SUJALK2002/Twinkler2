@@ -3,7 +3,7 @@ import { Link, NavLink } from 'react-router-dom'
 import { ArrowDown, Menu, X } from 'lucide-react'
 import logo from '../assets/logo.png'
 
-export default function Navbar() {
+export default function Navbar({ heroOverlay = false }) {
   const [open, setOpen] = useState(false)
   const [loginOpen, setLoginOpen] = useState(false)
   const close = () => {
@@ -11,7 +11,7 @@ export default function Navbar() {
     setLoginOpen(false)
   }
   return (
-    <header className="site-header">
+    <header className={`site-header${heroOverlay ? ' site-header-hero' : ''}`}>
       <div className="nav-wrap container">
         <Link to="/" className="brand" onClick={close} aria-label="Tomorrow's Tinkers home">
           
