@@ -23,7 +23,6 @@ import {
   Settings,
   ShieldCheck,
   Sparkles,
-  Users,
   Wrench,
   X
 } from 'lucide-react'
@@ -58,7 +57,6 @@ const adminNav = [
   { label: 'Robotics Kits & Inventory', to: '/admin/kits', icon: Package2 },
   { label: 'Schedule & Events', to: '/admin/schedule', icon: CalendarRange },
   { label: 'Testimonials & Media', to: '/admin/media', icon: ImageIcon },
-  { label: 'Admin Users & Permissions', to: '/admin/users', icon: Users },
   { label: 'Settings', to: '/admin/settings', icon: Settings },
   { label: 'Audit Logs', to: '/admin/audit-logs', icon: Activity }
 ]
@@ -81,17 +79,6 @@ const defaultWebsiteContent = {
 }
 
 const chartPalette = ['#f29a3f', '#203858', '#7f9e77', '#668fb5', '#9487ba', '#d68a4d']
-const adminPermissionOptions = [
-  ['dashboard', 'Overview'],
-  ['website', 'Website'],
-  ['enquiries', 'Enquiries'],
-  ['schools', 'Schools'],
-  ['kits', 'Kits & inventory'],
-  ['schedule', 'Schedule'],
-  ['media', 'Media'],
-  ['settings', 'Settings'],
-  ['audit_logs', 'Audit logs']
-]
 const DEMO_ADMIN_ACCOUNT = import.meta.env.DEV
   ? { email: 'demo.admin@tomorrowstinkers.com', password: 'DemoAdmin@123' }
   : null
@@ -174,8 +161,8 @@ export function AdminAuthProvider({ children }) {
         id: 'development-demo-admin',
         email: DEMO_ADMIN_ACCOUNT.email,
         name: 'Demo Admin',
-        role: 'super_admin',
-        permissions: ['dashboard', 'website', 'enquiries', 'schools', 'kits', 'schedule', 'media', 'users', 'settings', 'audit_logs']
+        role: 'admin',
+        permissions: ['dashboard', 'website', 'enquiries', 'schools', 'kits', 'schedule', 'media', 'settings', 'audit_logs']
       })
       return { success: true }
     }
@@ -219,45 +206,6 @@ export function AdminAuthProvider({ children }) {
     return { success: true }
   }
 
-  const registerAdmin = async ({ name, email, password, confirmPassword }) => {
-    const trimmedName = String(name || '').trim()
-    const trimmedEmail = String(email || '').trim().toLowerCase()
-
-    if (!trimmedName || !trimmedEmail || !password) {
-      return { success: false, message: 'Name, email and password are required.' }
-    }
-
-    if (password.length < 8) {
-      return { success: false, message: 'Password must be at least 8 characters long.' }
-    }
-
-    if (password !== confirmPassword) {
-      return { success: false, message: 'Passwords do not match.' }
-    }
-
-    if (!supabase) {
-      return {
-        success: false,
-        message: 'Admin registration requires Supabase configuration. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY first.'
-      }
-    }
-
-    const { error } = await supabase.auth.signUp({
-      email: trimmedEmail,
-      password,
-      options: {
-        data: { full_name: trimmedName },
-        emailRedirectTo: `${window.location.origin}/admin/login`
-      }
-    })
-
-    if (error) {
-      return { success: false, message: error.message }
-    }
-
-    return { success: true, message: 'Registration received. Verify your email, then wait for a super administrator to approve your access.' }
-  }
-
   const requestPasswordReset = async (email) => {
     if (!supabase) {
       return { success: false, message: 'Password reset is available after Supabase is configured.' }
@@ -299,7 +247,7 @@ export function AdminAuthProvider({ children }) {
     setSession(null)
   }
 
-  const value = useMemo(() => ({ session, loading, signIn, registerAdmin, requestPasswordReset, updatePassword, signOut }), [session, loading])
+  const value = useMemo(() => ({ session, loading, signIn, requestPasswordReset, updatePassword, signOut }), [session, loading])
 
   return <AdminContext.Provider value={value}>{children}</AdminContext.Provider>
 }
@@ -327,7 +275,7 @@ function ProtectedAdminRoute() {
 
 function RequireAdminPermission({ permission, children }) {
   const { session } = useAdminContext()
-  const isAllowed = session?.role === 'super_admin' || (permission !== 'users' && session?.permissions?.includes(permission))
+  const isAllowed = session?.permissions?.includes(permission)
   return isAllowed ? children : <Navigate to="/admin/dashboard" replace />
 }
 
@@ -441,7 +389,6 @@ function AdminLoginPage() {
               <div className="flex items-center justify-between text-sm">
                 <button type="button" onClick={handleReset} className="font-semibold text-brand-orange-dark hover:text-brand-orange">Forgot password?</button>
                 <div className="flex items-center gap-3">
-                  <button type="button" onClick={() => navigate('/admin/register')} className="font-semibold text-brand-navy/80 hover:text-brand-orange-dark">Create admin</button>
                   <a href="/" className="font-semibold text-brand-navy/80 hover:text-brand-orange-dark">Back to website</a>
                 </div>
               </div>
@@ -530,88 +477,6 @@ function AdminResetPasswordPage() {
   )
 }
 
-function AdminRegisterPage() {
-  const { registerAdmin, session } = useAdminContext()
-  const navigate = useNavigate()
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' })
-  const [message, setMessage] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
-
-  useEffect(() => {
-    if (session) {
-      navigate('/admin/dashboard', { replace: true })
-    }
-  }, [session, navigate])
-
-  const handleChange = (event) => {
-    setForm((current) => ({ ...current, [event.target.name]: event.target.value }))
-  }
-
-  const handleSubmit = async (event) => {
-    event.preventDefault()
-    setIsSubmitting(true)
-    setMessage('')
-
-    const result = await registerAdmin(form)
-    if (!result.success) {
-      setMessage(result.message)
-      setIsSubmitting(false)
-      return
-    }
-
-    setMessage(result.message)
-    setIsSubmitting(false)
-    setForm({ name: '', email: '', password: '', confirmPassword: '' })
-  }
-
-  return (
-    <main className="tt-admin-auth min-h-screen bg-brand-cream px-4 py-10 text-brand-navy">
-      <div className="mx-auto max-w-2xl rounded-[28px] border border-brand-navy/10 bg-white p-6 shadow-[0_22px_80px_rgba(32,56,88,0.08)] md:p-8">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-brand-orange-dark">Registration</p>
-            <h1 className="mt-2 text-3xl font-black font-display">Request admin access</h1>
-            <p className="mt-2 max-w-lg text-sm text-slate-600">New accounts remain pending until an existing super administrator approves them.</p>
-          </div>
-          <div className="rounded-xl bg-brand-cream p-3 text-brand-navy"><Users className="h-6 w-6" /></div>
-        </div>
-
-        <form className="mt-6 space-y-5" onSubmit={handleSubmit}>
-          <label className="block text-sm font-semibold text-brand-navy">
-            Full name
-            <input name="name" value={form.name} onChange={handleChange} placeholder="Demo Admin" required className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm outline-none focus:border-brand-orange focus:bg-white" />
-          </label>
-
-          <label className="block text-sm font-semibold text-brand-navy">
-            Email address
-            <input type="email" name="email" value={form.email} onChange={handleChange} placeholder="admin@example.com" required className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm outline-none focus:border-brand-orange focus:bg-white" />
-          </label>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            <label className="block text-sm font-semibold text-brand-navy">
-              Password
-              <input type="password" name="password" value={form.password} onChange={handleChange} placeholder="Minimum 8 characters" required className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm outline-none focus:border-brand-orange focus:bg-white" />
-            </label>
-            <label className="block text-sm font-semibold text-brand-navy">
-              Confirm password
-              <input type="password" name="confirmPassword" value={form.confirmPassword} onChange={handleChange} placeholder="Repeat password" required className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm outline-none focus:border-brand-orange focus:bg-white" />
-            </label>
-          </div>
-
-          {message && <div className="rounded-xl border border-brand-orange/20 bg-brand-cream px-3 py-2 text-sm text-brand-navy">{message}</div>}
-
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <button type="submit" disabled={isSubmitting} className="flex-1 rounded-xl bg-brand-navy px-4 py-3 text-sm font-bold text-white transition hover:bg-brand-navy-deep disabled:cursor-not-allowed disabled:opacity-70">
-              {isSubmitting ? 'Creating…' : 'Create admin account'}
-            </button>
-            <button type="button" onClick={() => navigate('/admin/login')} className="rounded-xl border border-brand-navy/10 px-4 py-3 text-sm font-bold text-brand-navy hover:bg-slate-50">Back to login</button>
-          </div>
-        </form>
-      </div>
-    </main>
-  )
-}
-
 function AdminLayout() {
   const { signOut, session } = useAdminContext()
   const location = useLocation()
@@ -651,7 +516,7 @@ function AdminLayout() {
           <nav className="mt-7 space-y-1">
             {adminNav.filter(({ to }) => {
               const permission = to === '/admin/kit-content' ? 'website' : to.split('/').pop().replace('-', '_')
-              return session?.role === 'super_admin' || (permission !== 'users' && (session?.permissions?.includes(permission) || session?.permissions?.includes(to.split('/').pop())))
+              return session?.permissions?.includes(permission) || session?.permissions?.includes(to.split('/').pop())
             }).map(({ label, to, icon: Icon }) => (
               <NavLink
                 key={to}
@@ -710,7 +575,7 @@ function AdminLayout() {
                   <div className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-navy text-xs font-bold text-white">{session?.name?.charAt(0) || 'A'}</div>
                   <div className="hidden text-left md:block">
                     <p className="text-sm font-semibold text-brand-navy">{session?.name || 'Admin'}</p>
-                    <p className="text-[11px] text-slate-500">{session?.role || 'Super admin'}</p>
+                    <p className="text-[11px] text-slate-500">{session?.role || 'Admin'}</p>
                   </div>
                   <button type="button" onClick={signOut} className="rounded-lg bg-brand-navy px-2 py-1.5 text-xs font-semibold text-white hover:bg-brand-navy-deep">
                     <span className="hidden sm:inline">Logout</span>
@@ -1485,141 +1350,6 @@ function MediaPage() {
   )
 }
 
-function UsersPage() {
-  const [users, setUsers] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [savingId, setSavingId] = useState('')
-  const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
-
-  const loadUsers = async () => {
-    if (!supabase) {
-      setLoading(false)
-      setError('Configure Supabase and apply the admin migration to manage accounts.')
-      return
-    }
-
-    setLoading(true)
-    setError('')
-    const { data, error: loadError } = await supabase
-      .from('admin_profiles')
-      .select('id, email, full_name, role, active, permissions, created_at')
-      .order('created_at', { ascending: false })
-
-    if (loadError) {
-      console.error('Unable to load admin profiles:', loadError.message)
-      setError(`Could not load admin accounts: ${loadError.message}`)
-    } else {
-      setUsers(data || [])
-    }
-    setLoading(false)
-  }
-
-  useEffect(() => {
-    void loadUsers()
-  }, [])
-
-  const togglePermission = (userId, permission) => {
-    setUsers((current) => current.map((user) => {
-      if (user.id !== userId) return user
-      const currentPermissions = user.permissions || []
-      const permissions = currentPermissions.includes(permission)
-        ? currentPermissions.filter((item) => item !== permission)
-        : [...currentPermissions, permission]
-      return { ...user, permissions }
-    }))
-  }
-
-  const updateUser = async (user, activate = false) => {
-    if (!supabase) return
-    setSavingId(user.id)
-    setError('')
-    setNotice('')
-    const updates = {
-      permissions: user.permissions || [],
-      ...(activate ? {
-        active: true,
-        role: 'admin',
-        permissions: user.permissions?.length ? user.permissions : ['dashboard']
-      } : {})
-    }
-    const { error: updateError } = await supabase
-      .from('admin_profiles')
-      .update(updates)
-      .eq('id', user.id)
-
-    if (updateError) {
-      console.error('Unable to update admin profile:', updateError.message)
-      setError(`Could not update ${user.email}: ${updateError.message}`)
-    } else {
-      setNotice(activate ? `${user.email} has been approved.` : `Permissions saved for ${user.email}.`)
-      await loadUsers()
-    }
-    setSavingId('')
-  }
-
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-brand-orange-dark">Users</p>
-          <h1 className="mt-2 text-3xl font-black font-display text-brand-navy">Admin access</h1>
-        </div>
-      </div>
-
-      {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
-      {notice && <div role="status" className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{notice}</div>}
-
-      <SectionCard title="Admin accounts" action={<button type="button" onClick={loadUsers} className="rounded-lg border border-brand-navy/10 bg-white px-3 py-2 text-xs font-bold text-brand-navy">Refresh</button>}>
-        {loading ? <p className="text-sm text-slate-500">Loading admin accounts…</p> : users.length === 0 ? (
-          <div className="rounded-xl bg-brand-cream px-4 py-5 text-sm text-brand-navy/70">No administrator registrations have been submitted.</div>
-        ) : (
-          <div className="space-y-4">
-            {users.map((user) => (
-              <article key={user.id} className="rounded-2xl border border-brand-navy/10 bg-slate-50 p-4">
-                <div className="flex flex-col gap-3 border-b border-brand-navy/10 pb-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="font-bold text-brand-navy">{user.full_name || 'Admin user'}</p>
-                    <p className="text-xs text-slate-500">{user.email} · {user.role}</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${user.active ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}`}>
-                      {user.active ? 'Active' : 'Pending'}
-                    </span>
-                    {!user.active && user.role === 'pending' && (
-                      <button type="button" disabled={savingId === user.id} onClick={() => updateUser(user, true)} className="rounded-lg bg-brand-navy px-3 py-2 text-xs font-bold text-white disabled:opacity-50">
-                        {savingId === user.id ? 'Approving…' : 'Approve as admin'}
-                      </button>
-                    )}
-                    {user.role !== 'super_admin' && user.active && (
-                      <button type="button" disabled={savingId === user.id} onClick={() => updateUser(user)} className="rounded-lg bg-brand-navy px-3 py-2 text-xs font-bold text-white disabled:opacity-50">
-                        {savingId === user.id ? 'Saving…' : 'Save permissions'}
-                      </button>
-                    )}
-                  </div>
-                </div>
-                {user.role !== 'super_admin' && (
-                  <fieldset disabled={!user.active || savingId === user.id} className="mt-3">
-                    <legend className="mb-2 text-xs font-bold uppercase tracking-wide text-brand-navy/65">Module access</legend>
-                    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                      {adminPermissionOptions.map(([permission, label]) => (
-                        <label key={permission} className="flex items-center gap-2 rounded-lg border border-brand-navy/5 bg-white px-3 py-2 text-xs font-semibold text-brand-navy">
-                          <input type="checkbox" checked={(user.permissions || []).includes(permission)} onChange={() => togglePermission(user.id, permission)} />
-                          {label}
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                )}
-              </article>
-            ))}
-          </div>
-        )}
-      </SectionCard>
-    </div>
-  )
-}
-
 function SettingsPage() {
   return (
     <div className="space-y-6">
@@ -1681,7 +1411,7 @@ export default function AdminApp() {
     <AdminAuthProvider>
       <Routes>
         <Route path="login" element={<AdminLoginPage />} />
-        <Route path="register" element={<AdminRegisterPage />} />
+        <Route path="register" element={<Navigate to="/admin/login" replace />} />
         <Route path="reset-password" element={<AdminResetPasswordPage />} />
         <Route element={<ProtectedAdminRoute />}>
           <Route element={<AdminLayout />}>
@@ -1693,7 +1423,6 @@ export default function AdminApp() {
             <Route path="kits" element={<RequireAdminPermission permission="kits"><KitsPage /></RequireAdminPermission>} />
             <Route path="schedule" element={<RequireAdminPermission permission="schedule"><SchedulePage /></RequireAdminPermission>} />
             <Route path="media" element={<RequireAdminPermission permission="media"><MediaPage /></RequireAdminPermission>} />
-            <Route path="users" element={<RequireAdminPermission permission="users"><UsersPage /></RequireAdminPermission>} />
             <Route path="settings" element={<RequireAdminPermission permission="settings"><SettingsPage /></RequireAdminPermission>} />
             <Route path="audit-logs" element={<RequireAdminPermission permission="audit_logs"><AuditLogsPage /></RequireAdminPermission>} />
             <Route index element={<Navigate to="/admin/dashboard" replace />} />
